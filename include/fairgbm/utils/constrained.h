@@ -18,8 +18,8 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-#ifndef LIGHTGBM_UTILS_CONSTRAINED_HPP_
-#define LIGHTGBM_UTILS_CONSTRAINED_HPP_
+#ifndef FAIRGBM_UTILS_CONSTRAINED_H_
+#define FAIRGBM_UTILS_CONSTRAINED_H_
 
 #include <algorithm>
 #include <chrono>
@@ -36,8 +36,9 @@
 
 #include <sys/stat.h>
 
-namespace LightGBM {
-namespace Constrained {
+#include <LightGBM/utils/common.h>
+
+namespace FairGBM {
 
 /**
  * Standard sigmoid mathematical function.
@@ -79,11 +80,11 @@ void write_values(const std::string& dir, const std::string& filename, std::vect
 
   std::ofstream outfile;
   outfile.open(filename_path, std::ios::out | (file_exists ? std::ios::app : std::ios::trunc));
-  outfile << LightGBM::Common::Join(values, ",") << std::endl;
+  // copy into a default-allocator vector: upstream Common::Join only accepts std::vector<T>
+  outfile << LightGBM::Common::Join(std::vector<T>(values.begin(), values.end()), ",") << std::endl;
 
   outfile.close();
 }
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_UTILS_CONSTRAINED_HPP_
+#endif  // FAIRGBM_UTILS_CONSTRAINED_H_

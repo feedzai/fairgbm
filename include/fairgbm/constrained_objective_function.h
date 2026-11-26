@@ -19,8 +19,8 @@
  * under the License.
  */
 
-#ifndef LIGHTGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
-#define LIGHTGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
+#ifndef FAIRGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
+#define FAIRGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
 
 #include <algorithm>
 #include <cstdint>
@@ -35,15 +35,23 @@
 #include <LightGBM/dataset.h>
 #include <LightGBM/meta.h>
 #include <LightGBM/objective_function.h>
-#include <LightGBM/proxy_losses/base.hpp>
-#include <LightGBM/proxy_losses/hinge.hpp>
-#include <LightGBM/proxy_losses/proxy_loss_factory.hpp>
-#include <LightGBM/proxy_losses/quadratic.hpp>
-#include <LightGBM/proxy_losses/xentropy.hpp>
-#include <LightGBM/utils/constrained.hpp>
+#include <fairgbm/proxy_losses/base.h>
+#include <fairgbm/proxy_losses/hinge.h>
+#include <fairgbm/proxy_losses/proxy_loss_factory.h>
+#include <fairgbm/proxy_losses/quadratic.h>
+#include <fairgbm/proxy_losses/xentropy.h>
+#include <fairgbm/utils/constrained.h>
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
+
+using LightGBM::Config;
+using LightGBM::Metadata;
+using LightGBM::ObjectiveFunction;
+using LightGBM::data_size_t;
+using LightGBM::label_t;
+using LightGBM::score_t;
+using LightGBM::Log;
+namespace Common = LightGBM::Common;
 
 class ConstrainedObjectiveFunction : public ObjectiveFunction {
  public:
@@ -184,7 +192,7 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     // Multiplier corresponding to group-wise FPR constraints
     if (IsGroupFPRConstrained()) {
       ComputeFPR(score, score_threshold_, group_fpr);
-      double max_fpr = Constrained::findMaxValuePair<constraint_group_t, double>(group_fpr).second;
+      double max_fpr = findMaxValuePair<constraint_group_t, double>(group_fpr).second;
 
       // Assuming group_values_ is in ascending order
       for (const auto& group : group_values_) {
@@ -201,7 +209,7 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     // Multiplier corresponding to group-wise FNR constraints
     if (IsGroupFNRConstrained()) {
       ComputeFNR(score, score_threshold_, group_fnr);
-      double max_fnr = Constrained::findMaxValuePair<constraint_group_t, double>(group_fnr).second;
+      double max_fnr = findMaxValuePair<constraint_group_t, double>(group_fnr).second;
 
       // Assuming group_values_ is in ascending order
       for (const auto& group : group_values_) {
@@ -242,7 +250,7 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     }
 
 #ifdef DEBUG
-    Constrained::write_values<double>(debugging_output_dir_, "constraint_values.dat", constraint_values);
+    write_values<double>(debugging_output_dir_, "constraint_values.dat", constraint_values);
 #endif
 
     return constraint_values;
@@ -279,12 +287,12 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     if (IsGroupFPRConstrained()) {
       constraint_proxy_object->ComputeGroupwiseFPR(score, group_fpr, num_data_, label_, weights_, group_,
                                                    group_values_);
-      max_proxy_fpr = Constrained::findMaxValuePair<constraint_group_t, double>(group_fpr);
+      max_proxy_fpr = findMaxValuePair<constraint_group_t, double>(group_fpr);
     }
     if (IsGroupFNRConstrained()) {
       constraint_proxy_object->ComputeGroupwiseFNR(score, group_fnr, num_data_, label_, weights_, group_,
                                                    group_values_);
-      max_proxy_fnr = Constrained::findMaxValuePair<constraint_group_t, double>(group_fnr);
+      max_proxy_fnr = findMaxValuePair<constraint_group_t, double>(group_fnr);
     }
 
     /** ---------------------------------------------------------------- *
@@ -695,7 +703,6 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
   /*! \brief The type of global constraints in place */
   constraint_type_t global_constraint = UNSET;
 };
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
+#endif  // FAIRGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_

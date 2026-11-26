@@ -19,19 +19,22 @@
  * under the License.
  */
 
-#ifndef LIGHTGBM_PROXY_LOSSES_BASE_HPP_
-#define LIGHTGBM_PROXY_LOSSES_BASE_HPP_
+#ifndef FAIRGBM_PROXY_LOSSES_BASE_H_
+#define FAIRGBM_PROXY_LOSSES_BASE_H_
 
 #include <LightGBM/dataset.h>
+#include <fairgbm/constrained_types.h>
 
 #include <string>
 #include <utility>
 #include <vector>
 #include <unordered_map>
 
-namespace LightGBM {
+namespace FairGBM {
 
-namespace Constrained {
+using LightGBM::data_size_t;
+using LightGBM::label_t;
+using LightGBM::score_t;
 
 class ProxyLoss {
  protected:
@@ -110,7 +113,6 @@ class ProxyLoss {
 
   virtual double ComputeInstancewiseFNRGradient(double score) const = 0;
 };
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_PROXY_LOSSES_BASE_HPP_
+#endif  // FAIRGBM_PROXY_LOSSES_BASE_H_

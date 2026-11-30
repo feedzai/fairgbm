@@ -12,6 +12,7 @@
 #include <LightGBM/utils/openmp_wrapper.h>
 #include <LightGBM/utils/random.h>
 #include <LightGBM/utils/text_reader.h>
+#include <fairgbm/constrained_types.h>
 
 #include <string>
 #include <functional>
@@ -22,6 +23,8 @@
 #include <vector>
 
 namespace LightGBM {
+
+using FairGBM::constraint_group_t;  // FairGBM
 
 /*! \brief forward declaration */
 class DatasetLoader;
@@ -70,9 +73,9 @@ class Metadata {
   * \param num_data Number of training data
   * \param weight_idx Index of weight column, < 0 means doesn't exists
   * \param query_idx Index of query id column, < 0 means doesn't exists
-  * \param constraint_group_idx_ Index of group constraint id column, < 0 means it doesn't exist
+  * \param constraint_group_idx [FairGBM] Index of group constraint id column, < 0 means it doesn't exist
   */
-  void Init(data_size_t num_data, int weight_idx, int query_idx, int constraint_group_idx_);
+  void Init(data_size_t num_data, int weight_idx, int query_idx, int constraint_group_idx = NO_SPECIFIC);
 
   /*!
   * \brief Partition label by used indices

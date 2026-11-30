@@ -7,11 +7,11 @@
 #include <LightGBM/metric.h>
 #include <LightGBM/network.h>
 #include <LightGBM/objective_function.h>
-#include <LightGBM/constrained_objective_function.h>
+#include <fairgbm/constrained_objective_function.h>
 #include <LightGBM/prediction_early_stop.h>
 #include <LightGBM/utils/common.h>
 #include <LightGBM/utils/openmp_wrapper.h>
-#include <LightGBM/utils/constrained.hpp>
+#include <fairgbm/utils/constrained.h>
 
 #include <chrono>
 #include <ctime>
@@ -210,7 +210,7 @@ void GBDT::Boosting() {
   // ^ a.k.a. GetPredictiveLossGradientsWRTModelOutput
 
   if (is_constrained_) {
-    auto constrained_objective_function = dynamic_cast<const Constrained::ConstrainedObjectiveFunction *>(objective_function_);
+    auto constrained_objective_function = dynamic_cast<const FairGBM::ConstrainedObjectiveFunction *>(objective_function_);
 
     // Compute the contribution of the constraints for the Lagrangian!
     // (as we're in the descent step, this may use the proxy constraints)
@@ -224,14 +224,14 @@ void GBDT::Boosting() {
 
 #ifdef DEBUG
     // Dump lagrangian multipliers
-    Constrained::write_values<double>(debugging_output_dir_, "lagrangian_multipliers.dat", lagrangian_multipliers_.back());
+    FairGBM::write_values<double>(debugging_output_dir_, "lagrangian_multipliers.dat", lagrangian_multipliers_.back());
 
     // Dump the gradients of the Lagrangian (grads of loss + grads of constraints)
-    Constrained::write_values<score_t, Common::AlignmentAllocator<score_t, kAlignedSize>>(
+    FairGBM::write_values<score_t, Common::AlignmentAllocator<score_t, kAlignedSize>>(
         debugging_output_dir_, "gradients.lagrangian.dat", gradients_);
 
     // Dump hessians, we don't currently use them though :P
-    Constrained::write_values<score_t, Common::AlignmentAllocator<score_t, kAlignedSize>>(
+    FairGBM::write_values<score_t, Common::AlignmentAllocator<score_t, kAlignedSize>>(
         debugging_output_dir_, "hessians.lagrangian.dat", hessians_);
 #endif
   }
@@ -573,7 +573,7 @@ bool GBDT::TrainOneIter(const score_t* gradients, const score_t* hessians) {
 * \return True if cannot train anymore (or training has ended due to early stopping)
 */
 bool GBDT::TrainLagrangianOneIter(const score_t* /* gradients */, const score_t* /* hessians */) {
-  auto constrained_objective_function = dynamic_cast<const Constrained::ConstrainedObjectiveFunction *>(objective_function_);
+  auto constrained_objective_function = dynamic_cast<const FairGBM::ConstrainedObjectiveFunction *>(objective_function_);
 
   int64_t num_score = 0;
   // Get Lagrangian gradients w.r.t. multipliers
@@ -601,7 +601,7 @@ bool GBDT::TrainLagrangianOneIter(const score_t* /* gradients */, const score_t*
 
 #ifdef DEBUG
   // Log constraints violation to file
-  Constrained::write_values<double>(debugging_output_dir_, "functions_evals.dat", lag_updates);
+  FairGBM::write_values<double>(debugging_output_dir_, "functions_evals.dat", lag_updates);
 #endif
 
   return false;

@@ -19,19 +19,18 @@
  * under the License.
  */
 
-#ifndef LIGHTGBM_PROXY_LOSSES_XENTROPY_HPP_
-#define LIGHTGBM_PROXY_LOSSES_XENTROPY_HPP_
+#ifndef FAIRGBM_PROXY_LOSSES_XENTROPY_H_
+#define FAIRGBM_PROXY_LOSSES_XENTROPY_H_
 
-#include "base.hpp"
+#include <fairgbm/proxy_losses/base.h>
 #include <LightGBM/dataset.h>
-#include <LightGBM/utils/constrained.hpp>
+#include <fairgbm/utils/constrained.h>
 
 #include <string>
 #include <vector>
 #include <unordered_map>
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
 
 class CrossEntropyProxyLoss : public ProxyLoss {
  private:
@@ -75,16 +74,15 @@ class CrossEntropyProxyLoss : public ProxyLoss {
 
   inline double ComputeInstancewiseFPRGradient(double score) const override {
     // LABEL is assumed to be NEGATIVE (0)
-    return Constrained::sigmoid(score + xent_horizontal_shift_);
+    return sigmoid(score + xent_horizontal_shift_);
   }
 
   inline double ComputeInstancewiseFNRGradient(double score) const override {
     // LABEL is assumed to be POSITIVE (1)
-    return Constrained::sigmoid(score - xent_horizontal_shift_) - 1;
+    return sigmoid(score - xent_horizontal_shift_) - 1;
   }
 };
 
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_PROXY_LOSSES_XENTROPY_HPP_
+#endif  // FAIRGBM_PROXY_LOSSES_XENTROPY_H_

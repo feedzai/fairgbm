@@ -117,8 +117,9 @@ if [[ $TASK == "swig" ]]; then
 fi
 
 # pyarrow: dask.dataframe needs it (imported by the LightGBM >= 4 dask tests)
-conda install -q -y -n $CONDA_ENV cloudpickle dask distributed joblib matplotlib numpy pandas psutil pyarrow pytest scikit-learn scipy
-pip install graphviz  # python-graphviz from Anaconda is not allowed to be installed with Python 3.9
+# graphviz (conda): the Graphviz executables ('dot'), needed by the plot_tree / create_tree_digraph tests
+conda install -q -y -n $CONDA_ENV cloudpickle dask distributed graphviz joblib matplotlib numpy pandas psutil pyarrow pytest scikit-learn scipy
+pip install graphviz  # Python bindings for Graphviz (python-graphviz from Anaconda is not allowed to be installed with Python 3.9)
 
 if [[ $OS_NAME == "macos" ]] && [[ $COMPILER == "clang" ]]; then
     # fix "OMP: Error #15: Initializing libiomp5.dylib, but found libomp.dylib already initialized." (OpenMP library conflict due to conda's MKL)

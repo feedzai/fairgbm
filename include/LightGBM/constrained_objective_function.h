@@ -23,6 +23,7 @@
 #define LIGHTGBM_CONSTRAINED_OBJECTIVE_FUNCTION_H_
 
 #include <algorithm>
+#include <cassert>
 #include <cstdint>
 #include <functional>
 #include <memory>

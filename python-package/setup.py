@@ -17,13 +17,13 @@ from wheel.bdist_wheel import bdist_wheel
 
 # ---------------------------------------------------------------------------
 # Overlay unaltered upstream LightGBM python modules at build time.
-# These files are byte-identical (engine.py: docstrings only) to upstream
-# LightGBM v3.2.1 and use only relative imports, so they work verbatim inside
-# the ``fairgbm`` package. They are removed from git and restored here at
+# These files are unaltered upstream LightGBM v4.7.0 modules and use only
+# relative imports, so they work verbatim inside the ``fairgbm`` package
+# (basic.py, sklearn.py, compat.py, dask.py and __init__.py carry the FairGBM changes). They are removed from git and restored here at
 # build/install time (mirrors PR #58's FetchContent overlay for the C++ sources).
 # ---------------------------------------------------------------------------
-UPSTREAM_LIGHTGBM_TAG = "v3.2.1"   # keep in sync with the C++ FetchContent pin (PR #58)
-UPSTREAM_PYTHON_FILES = ["callback.py", "libpath.py", "plotting.py", "engine.py"]
+UPSTREAM_LIGHTGBM_TAG = "v4.7.0"   # keep in sync with the C++ FetchContent pin in CMakeLists.txt
+UPSTREAM_PYTHON_FILES = ["callback.py", "libpath.py", "plotting.py", "engine.py", "py.typed"]
 
 
 def _patch_numpy2_compat(file_path):
@@ -87,11 +87,17 @@ FAIRGBM_OPTIONS = [
 
 
 def find_lib():
-    libpath_py = os.path.join(CURRENT_DIR, 'fairgbm', 'libpath.py')
-    libpath = {'__file__': libpath_py}
-    exec(compile(open(libpath_py, "rb").read(), libpath_py, 'exec'), libpath, libpath)
-
-    LIB_PATH = [os.path.relpath(path, CURRENT_DIR) for path in libpath['find_lib_path']()]
+    # LightGBM >= 4 libpath.py loads the library on import and only looks next to the
+    # package, so look for the CMake output (LIBRARY_OUTPUT_PATH = compile/) here instead.
+    if system() in {'Windows', 'Microsoft'}:
+        names = [os.path.join('compile', 'Release', 'lib_lightgbm.dll'), os.path.join('compile', 'lib_lightgbm.dll')]
+    elif system() == 'Darwin':
+        names = [os.path.join('compile', 'lib_lightgbm.dylib')]
+    else:
+        names = [os.path.join('compile', 'lib_lightgbm.so')]
+    LIB_PATH = [name for name in names if os.path.isfile(os.path.join(CURRENT_DIR, name))]
+    if not LIB_PATH:
+        raise Exception(f"Cannot find the FairGBM library in {names}")
     logger.info(f"Installing lib_fairgbm from: {LIB_PATH}")
     return LIB_PATH
 
@@ -234,7 +240,9 @@ class CustomInstallLib(install_lib):
     def install(self):
         outfiles = install_lib.install(self)
         src = find_lib()[0]
-        dst = os.path.join(self.install_dir, 'fairgbm')
+        # LightGBM >= 4 libpath.py looks for the library in <package>/lib
+        dst = os.path.join(self.install_dir, 'fairgbm', 'lib')
+        self.mkpath(dst)
         dst, _ = self.copy_file(src, dst)
         outfiles.append(dst)
         return outfiles
@@ -370,18 +378,18 @@ if __name__ == "__main__":
           description='FairGBM Python Package',
           long_description_content_type='text/markdown',
           long_description=readme,
+          python_requires='>=3.10',
           install_requires=[
-              'wheel',
-              'numpy',
+              'narwhals>=1.15',
+              'numpy>=1.21.3',
               'scipy',
-              'scikit-learn!=0.22.0'
+              'scikit-learn>=1.0.2',
           ],
           extras_require={
               'dask': [
-                  'dask[array]>=2.0.0',
-                  'dask[dataframe]>=2.0.0',
-                  'dask[distributed]>=2.0.0',
-                  'pandas',
+                  'dask[array,dataframe,distributed]>=2.0.0',
+                  'narwhals[pandas]',
+                  'pandas>=1.3.4',
               ],
           },
           maintainer='Feedzai',
@@ -406,9 +414,7 @@ if __name__ == "__main__":
                        'Operating System :: POSIX',
                        'Operating System :: POSIX :: Linux',
                        'Programming Language :: Python :: 3',
-                       'Programming Language :: Python :: 3.6',
-                       'Programming Language :: Python :: 3.7',
-                       'Programming Language :: Python :: 3.8',
-                       'Programming Language :: Python :: 3.9',
                        'Programming Language :: Python :: 3.10',
-                       'Programming Language :: Python :: 3.11',])
+                       'Programming Language :: Python :: 3.11',
+                       'Programming Language :: Python :: 3.12',
+                       'Programming Language :: Python :: 3.13',])

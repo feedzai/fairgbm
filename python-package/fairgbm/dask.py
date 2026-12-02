@@ -1241,9 +1241,14 @@ class DaskLGBMClassifier(LGBMClassifier, _DaskLGBMModel):
         *,
         eval_X: Optional[Union[_DaskMatrixLike, Tuple[_DaskMatrixLike]]] = None,
         eval_y: Optional[Union[_DaskCollection, Tuple[_DaskCollection]]] = None,
+        constraint_group: None = None,
         **kwargs: Any,
     ) -> "DaskLGBMClassifier":
         """Docstring is inherited from the lightgbm.LGBMClassifier.fit."""
+        # FairGBM: keeps the signature aligned with LGBMClassifier.fit; constrained
+        # optimization is only supported by the numpy/pandas APIs.
+        if constraint_group is not None:
+            raise NotImplementedError("constraint_group is not supported by DaskLGBMClassifier")
         self._lgb_dask_fit(
             model_factory=LGBMClassifier,
             X=X,

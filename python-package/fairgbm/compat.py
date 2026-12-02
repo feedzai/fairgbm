@@ -42,6 +42,7 @@ try:
             # trap other keyword arguments that only work on scikit-learn >=1.6, like 'reset'
             **ignored_kwargs: Any,
         ) -> Any:
+            """Validate input data, imitating ``sklearn.utils.validation.validate_data`` for scikit-learn < 1.6."""
             # it's safe to import _num_features unconditionally because:
             #
             #  * it was first added in scikit-learn 0.24.2

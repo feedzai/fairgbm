@@ -20,26 +20,10 @@ import numpy as np
 import scipy.sparse as ss
 
 from .basic import LightGBMError, _choose_param_value, _ConfigAliases, _log_info, _log_warning
-from .compat import (
-    PANDAS_INSTALLED,
-    SKLEARN_INSTALLED,
-    LGBMNotFittedError,
-    concat,
-    pd_DataFrame,
-    pd_Series,
-)
-from .sklearn import (
-    LGBMClassifier,
-    LGBMModel,
-    LGBMRanker,
-    LGBMRegressor,
-    _LGBM_ScikitCustomObjectiveFunction,
-    _LGBM_ScikitEvalMetricType,
-    _lgbmmodel_doc_custom_eval_note,
-    _lgbmmodel_doc_fit,
-    _lgbmmodel_doc_predict,
-    _validate_eval_set_Xy,
-)
+from .compat import PANDAS_INSTALLED, SKLEARN_INSTALLED, LGBMNotFittedError, concat, pd_DataFrame, pd_Series
+from .sklearn import (LGBMClassifier, LGBMModel, LGBMRanker, LGBMRegressor, _LGBM_ScikitCustomObjectiveFunction,
+                      _LGBM_ScikitEvalMetricType, _lgbmmodel_doc_custom_eval_note, _lgbmmodel_doc_fit,
+                      _lgbmmodel_doc_predict, _validate_eval_set_Xy)
 
 __all__ = [
     "DaskLGBMClassifier",

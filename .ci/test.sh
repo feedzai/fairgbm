@@ -73,8 +73,10 @@ if [[ $TASK == "lint" ]]; then
     #         "r-lintr>=2.0"
     pip install cpplint isort mypy
     echo "Linting Python code"
-    pycodestyle --ignore=E501,W503 --exclude=./.nuget,./external_libs . || exit -1
-    pydocstyle --convention=numpy --add-ignore=D105 --match-dir="^(?!^external_libs|test|example).*" --match="(?!^test_|setup).*\.py" . || exit -1
+    # E203 / D412: the vendored LightGBM >= 4 Python modules are black/ruff formatted (slices like
+    # x[a : b]) and use numpydoc "Notes" blocks with a blank line, which these checks reject.
+    pycodestyle --ignore=E501,W503,E203 --exclude=./.nuget,./external_libs . || exit -1
+    pydocstyle --convention=numpy --add-ignore=D105,D412 --match-dir="^(?!^external_libs|test|example).*" --match="(?!^test_|setup).*\.py" . || exit -1
     isort . --check-only || exit -1
     mypy --ignore-missing-imports python-package/ || true
     # R linting disabled - minimal R code in repo and lintr API has breaking changes

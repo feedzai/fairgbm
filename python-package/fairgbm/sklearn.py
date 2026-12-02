@@ -13,43 +13,16 @@ import narwhals.typing as nwt
 import numpy as np
 import scipy.sparse
 
-from .basic import (
-    _MULTICLASS_OBJECTIVES,
-    Booster,
-    Dataset,
-    LGBMDeprecationWarning,
-    LightGBMError,
-    _choose_param_value,
-    _ConfigAliases,
-    _LGBM_BoosterBestScoreType,
-    _LGBM_CategoricalFeatureConfiguration,
-    _LGBM_EvalFunctionResultType,
-    _LGBM_FeatureNameConfiguration,
-    _LGBM_GroupType,
-    _LGBM_InitScoreType,
-    _LGBM_LabelType,
-    _LGBM_PredictReturnType,
-    _LGBM_WeightType,
-    _log_warning,
-)
+from .basic import (_MULTICLASS_OBJECTIVES, Booster, Dataset, LGBMDeprecationWarning, LightGBMError,
+                    _choose_param_value, _ConfigAliases, _LGBM_BoosterBestScoreType,
+                    _LGBM_CategoricalFeatureConfiguration, _LGBM_EvalFunctionResultType, _LGBM_FeatureNameConfiguration,
+                    _LGBM_GroupType, _LGBM_InitScoreType, _LGBM_LabelType, _LGBM_PredictReturnType, _LGBM_WeightType,
+                    _log_warning)
 from .callback import _EvalResultDict, record_evaluation
-from .compat import (
-    SKLEARN_CHECK_SAMPLE_WEIGHT_HAS_ALLOW_ZERO_WEIGHTS_ARG,
-    SKLEARN_INSTALLED,
-    LGBMNotFittedError,
-    _LGBMAssertAllFinite,
-    _LGBMCheckClassificationTargets,
-    _LGBMCheckSampleWeight,
-    _LGBMClassifierBase,
-    _LGBMComputeSampleWeight,
-    _LGBMCpuCount,
-    _LGBMLabelEncoder,
-    _LGBMModelBase,
-    _LGBMRegressorBase,
-    _LGBMValidateData,
-    _sklearn_version,
-    pd_DataFrame,
-)
+from .compat import (SKLEARN_CHECK_SAMPLE_WEIGHT_HAS_ALLOW_ZERO_WEIGHTS_ARG, SKLEARN_INSTALLED, LGBMNotFittedError,
+                     _LGBMAssertAllFinite, _LGBMCheckClassificationTargets, _LGBMCheckSampleWeight, _LGBMClassifierBase,
+                     _LGBMComputeSampleWeight, _LGBMCpuCount, _LGBMLabelEncoder, _LGBMModelBase, _LGBMRegressorBase,
+                     _LGBMValidateData, _sklearn_version, pd_DataFrame)
 from .engine import train
 
 if TYPE_CHECKING:

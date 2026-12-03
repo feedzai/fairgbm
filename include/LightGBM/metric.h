@@ -1,9 +1,10 @@
 /*!
- * Copyright (c) 2016 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2016-2026 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2016-2026 The LightGBM developers. All rights reserved.
  * Licensed under the MIT License. See LICENSE file in the project root for license information.
  */
-#ifndef LIGHTGBM_METRIC_H_
-#define LIGHTGBM_METRIC_H_
+#ifndef LIGHTGBM_INCLUDE_LIGHTGBM_METRIC_H_
+#define LIGHTGBM_INCLUDE_LIGHTGBM_METRIC_H_
 
 #include <LightGBM/config.h>
 #include <LightGBM/dataset.h>
@@ -55,6 +56,11 @@ class Metric {
   * \param config Config for metric
   */
   LIGHTGBM_EXPORT static Metric* CreateMetric(const std::string& type, const Config& config);
+
+  /*!
+  * \brief Whether boosting is done on CUDA
+  */
+  virtual bool IsCUDAMetric() const { return false; }
 };
 
 /*!
@@ -69,17 +75,6 @@ class DCGCalculator {
   * \param label_gain Gain for labels, default is 2^i - 1
   */
   static void Init(const std::vector<double>& label_gain);
-
-  /*!
-  * \brief Calculate the DCG score at position k
-  * \param k The position to evaluate
-  * \param label Pointer of label
-  * \param score Pointer of score
-  * \param num_data Number of data
-  * \return The DCG score
-  */
-  static double CalDCGAtK(data_size_t k, const label_t* label,
-    const double* score, data_size_t num_data);
 
   /*!
   * \brief Calculate the DCG score at multi position
@@ -148,4 +143,4 @@ class DCGCalculator {
 }  // namespace LightGBM
 
 
-#endif   // LightGBM_METRIC_H_
+#endif   // LIGHTGBM_INCLUDE_LIGHTGBM_METRIC_H_

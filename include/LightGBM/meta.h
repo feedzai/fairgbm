@@ -1,9 +1,10 @@
 /*!
- * Copyright (c) 2016 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2016-2026 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2016-2026 The LightGBM developers. All rights reserved.
  * Licensed under the MIT License. See LICENSE file in the project root for license information.
  */
-#ifndef LIGHTGBM_META_H_
-#define LIGHTGBM_META_H_
+#ifndef LIGHTGBM_INCLUDE_LIGHTGBM_META_H_
+#define LIGHTGBM_INCLUDE_LIGHTGBM_META_H_
 
 #include <cstdint>
 #include <functional>
@@ -56,6 +57,8 @@ typedef float label_t;
 
 const score_t kMinScore = -std::numeric_limits<score_t>::infinity();
 
+const score_t kMaxScore = std::numeric_limits<score_t>::infinity();
+
 const score_t kEpsilon = 1e-15f;
 
 const double kZeroThreshold = 1e-35f;
@@ -88,9 +91,9 @@ const int kAlignedSize = 32;
 
 // Refer to https://docs.microsoft.com/en-us/cpp/error-messages/compiler-warnings/compiler-warning-level-4-c4127?view=vs-2019
 #ifdef _MSC_VER
-  #pragma warning(disable : 4127)
+#pragma warning(disable : 4127)
 #endif
 
 }  // namespace LightGBM
 
-#endif  // LightGBM_META_H_
+#endif  // LIGHTGBM_INCLUDE_LIGHTGBM_META_H_

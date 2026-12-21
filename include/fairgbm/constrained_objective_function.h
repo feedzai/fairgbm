@@ -445,8 +445,6 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     }
   }
 
-  inline bool IsConstrained() const override { return true; }
-
   // convert score to a probability
   inline void ConvertOutput(const double* input, double* output) const override {
     *output = 1.0f / (1.0f + std::exp(-(*input)));
@@ -472,7 +470,7 @@ class ConstrainedObjectiveFunction : public ObjectiveFunction {
     return global_constraint == FNR || global_constraint == FPR_AND_FNR;
   }
 
-  int NumConstraints() const override {
+  int NumConstraints() const {
     int group_size = static_cast<int>(group_values_.size());
     int num_constraints = 0;
 

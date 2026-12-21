@@ -32,7 +32,7 @@ void Metadata::Init(const char* data_filename) {
 Metadata::~Metadata() {
 }
 
-void Metadata::Init(data_size_t num_data, int weight_idx, int query_idx, int constraint_group_idx_) {
+void Metadata::Init(data_size_t num_data, int weight_idx, int query_idx, int constraint_group_idx) {
   num_data_ = num_data;
   label_ = std::vector<label_t>(num_data_);
   if (weight_idx >= 0) {
@@ -53,7 +53,7 @@ void Metadata::Init(data_size_t num_data, int weight_idx, int query_idx, int con
     queries_ = std::vector<data_size_t>(num_data_, 0);
     query_load_from_file_ = false;
   }
-  if (constraint_group_idx_ >= 0)
+  if (constraint_group_idx >= 0)  // FairGBM
     constraint_group_ = std::vector<constraint_group_t>(num_data_, 0);
 }
 
@@ -559,5 +559,6 @@ size_t Metadata::SizesInByte() const {
   }
   return size;
 }
+
 
 }  // namespace LightGBM

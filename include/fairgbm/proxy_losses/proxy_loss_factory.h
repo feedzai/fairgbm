@@ -19,19 +19,25 @@
  * under the License.
  */
 
-#include <LightGBM/proxy_losses/proxy_loss_factory.hpp>
-#include <LightGBM/proxy_losses/base.hpp>
-#include <LightGBM/proxy_losses/hinge.hpp>
-#include <LightGBM/proxy_losses/quadratic.hpp>
-#include <LightGBM/proxy_losses/xentropy.hpp>
+#ifndef FAIRGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_H_
+#define FAIRGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_H_
+
+#include <fairgbm/proxy_losses/base.h>
+#include <fairgbm/proxy_losses/hinge.h>
+#include <fairgbm/proxy_losses/quadratic.h>
+#include <fairgbm/proxy_losses/xentropy.h>
 #include <LightGBM/config.h>
 
+#include <memory>
+#include <stdexcept>
 #include <string>
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
 
-std::unique_ptr<ProxyLoss> ConstructProxyLoss(const LightGBM::Config& config) {
+using LightGBM::Config;
+using LightGBM::score_t;
+
+inline std::unique_ptr<ProxyLoss> ConstructProxyLoss(const LightGBM::Config& config) {
   std::string stepwise_proxy = config.constraint_stepwise_proxy;
   if (stepwise_proxy == "hinge") {
     return std::unique_ptr<HingeProxyLoss>(new HingeProxyLoss((score_t)config.stepwise_proxy_margin));
@@ -44,5 +50,6 @@ std::unique_ptr<ProxyLoss> ConstructProxyLoss(const LightGBM::Config& config) {
   }
 }
 
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
+
+#endif  // FAIRGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_H_

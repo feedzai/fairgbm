@@ -25,14 +25,14 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "openmp-use-default-none"
 
-#ifndef LIGHTGBM_OBJECTIVE_CONSTRAINED_RECALL_OBJECTIVE_HPP_
-#define LIGHTGBM_OBJECTIVE_CONSTRAINED_RECALL_OBJECTIVE_HPP_
+#ifndef FAIRGBM_OBJECTIVES_CONSTRAINED_RECALL_OBJECTIVE_H_
+#define FAIRGBM_OBJECTIVES_CONSTRAINED_RECALL_OBJECTIVE_H_
 
 #include <LightGBM/meta.h>
-#include <LightGBM/constrained_objective_function.h>
+#include <fairgbm/constrained_objective_function.h>
 #include <LightGBM/utils/common.h>
-#include <LightGBM/utils/constrained.hpp>
-#include "../metric/xentropy_metric.hpp"
+#include <fairgbm/utils/constrained.h>
+#include "metric/xentropy_metric.hpp"
 
 #include <string>
 #include <vector>
@@ -45,8 +45,13 @@
  * > We need to use a differentiable proxy, as the step-wise function provides no gradient for optimization.
  */
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
+
+using LightGBM::Config;
+using LightGBM::data_size_t;
+using LightGBM::label_t;
+using LightGBM::score_t;
+using LightGBM::Log;
 
 class ConstrainedRecallObjective : public ConstrainedObjectiveFunction {
  public:
@@ -162,7 +167,7 @@ class ConstrainedRecallObjective : public ConstrainedObjectiveFunction {
           gradients[i] = (score_t)(score[i] < proxy_margin_ ? score[i] - proxy_margin_ : 0.);
           hessians[i] = (score_t)(score[i] < proxy_margin_ ? 1. : 0.);
         } else if (objective_stepwise_proxy == "cross_entropy") {
-          const double z = Constrained::sigmoid(score[i] - xent_horizontal_shift);
+          const double z = sigmoid(score[i] - xent_horizontal_shift);
           gradients[i] = (score_t)(z - 1.);
           hessians[i] = (score_t)(z * (1. - z));
         } else if (objective_stepwise_proxy == "hinge") {
@@ -185,7 +190,7 @@ class ConstrainedRecallObjective : public ConstrainedObjectiveFunction {
         //  behavior from the `GBDT::Train` function;
         //  - Adding this tiny weight to the gradient of LNs seems to fix the issue with
         //  no (apparent) unintended consequences, as the gradient flowing is really small;
-        const double z = Constrained::sigmoid(score[i] + xent_horizontal_shift);
+        const double z = sigmoid(score[i] + xent_horizontal_shift);
         gradients[i] = (score_t)(label_negative_weight * z);
         hessians[i] = (score_t)(label_negative_weight * z * (1. - z));
       }
@@ -203,7 +208,6 @@ class ConstrainedRecallObjective : public ConstrainedObjectiveFunction {
  private:
   const bool deterministic_;
 };
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_OBJECTIVE_CONSTRAINED_RECALL_OBJECTIVE_HPP_
+#endif  // FAIRGBM_OBJECTIVES_CONSTRAINED_RECALL_OBJECTIVE_H_

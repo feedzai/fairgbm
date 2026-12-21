@@ -17,17 +17,19 @@ from wheel.bdist_wheel import bdist_wheel
 
 # ---------------------------------------------------------------------------
 # Overlay unaltered upstream LightGBM python modules at build time.
-# These files are byte-identical (engine.py: docstrings only) to upstream
-# LightGBM v3.2.1 and use only relative imports, so they work verbatim inside
-# the ``fairgbm`` package. They are removed from git and restored here at
-# build/install time (mirrors PR #58's FetchContent overlay for the C++ sources).
+# These files are byte-identical to upstream LightGBM at the commit this fork
+# was branched from (e79716e, ~3 weeks after v3.2.1) and use only relative
+# imports, so they work verbatim inside the ``fairgbm`` package. They are
+# removed from git and restored here at build/install time (mirrors PR #58's
+# FetchContent overlay for the C++ sources).
 # ---------------------------------------------------------------------------
-UPSTREAM_LIGHTGBM_TAG = "v3.2.1"   # keep in sync with the C++ FetchContent pin (PR #58)
+# Must match GIT_TAG of lightgbm_upstream in CMakeLists.txt.
+UPSTREAM_LIGHTGBM_COMMIT = "e79716e0b69b27c8e6e2c39f59d0db7c63242f9a"
 UPSTREAM_PYTHON_FILES = ["callback.py", "libpath.py", "plotting.py", "engine.py"]
 
 
 def _patch_numpy2_compat(file_path):
-    """Make upstream v3.2.1 code compatible with NumPy >= 2.0.
+    """Make upstream LightGBM code compatible with NumPy >= 2.0.
 
     NumPy 2.0 changed ``np.array(obj, copy=False)`` to raise instead of copying
     when a copy is unavoidable; ``np.asarray(obj)`` restores the old
@@ -53,13 +55,17 @@ def overlay_upstream_python_files():
 
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.check_call([
-            "git", "clone", "--depth", "1", "--branch", UPSTREAM_LIGHTGBM_TAG,
-            "--filter=blob:none", "--sparse",
-            "https://github.com/microsoft/LightGBM.git", tmp,
-        ])
+        # `git clone --branch` only accepts tags/branches, so fetch the pinned
+        # commit by SHA into a fresh sparse repo instead.
+        subprocess.check_call(["git", "init", "-q", tmp])
+        subprocess.check_call(["git", "-C", tmp, "remote", "add", "origin",
+                               "https://github.com/microsoft/LightGBM.git"])
         subprocess.check_call(["git", "-C", tmp, "sparse-checkout", "set",
                                "python-package/lightgbm"])
+        subprocess.check_call(["git", "-C", tmp, "fetch", "-q", "--depth", "1",
+                               "--filter=blob:none", "origin",
+                               UPSTREAM_LIGHTGBM_COMMIT])
+        subprocess.check_call(["git", "-C", tmp, "checkout", "-q", "FETCH_HEAD"])
         src_dir = os.path.join(tmp, "python-package", "lightgbm")
         for f in missing:
             dst = os.path.join(pkg_dir, f)

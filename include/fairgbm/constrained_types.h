@@ -18,21 +18,20 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+#ifndef FAIRGBM_CONSTRAINED_TYPES_H_
+#define FAIRGBM_CONSTRAINED_TYPES_H_
 
-#ifndef LIGHTGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_HPP_
-#define LIGHTGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_HPP_
+#include <cstdint>
 
-#include <LightGBM/proxy_losses/base.hpp>
-#include <LightGBM/config.h>
+namespace FairGBM {
 
-#include <string>
+/*! \brief Type of metadata, include constraint group */
+#ifdef CONSTRAINT_GROUP_T_USE_INT8_T
+  typedef int8_t constraint_group_t;
+#else
+  typedef int constraint_group_t;
+#endif
 
-namespace LightGBM {
-namespace Constrained {
+}  // namespace FairGBM
 
-    std::unique_ptr<ProxyLoss> ConstructProxyLoss(const LightGBM::Config &config);
-
-}   // Constrained
-}   // LightGBM
-
-#endif  // LIGHTGBM_PROXY_LOSSES_PROXY_LOSS_FACTORY_HPP_
+#endif  // FAIRGBM_CONSTRAINED_TYPES_H_

@@ -27,14 +27,15 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "openmp-use-default-none"
 
-#ifndef LIGHTGBM_OBJECTIVE_CONSTRAINED_XENTROPY_OBJECTIVE_HPP_
-#define LIGHTGBM_OBJECTIVE_CONSTRAINED_XENTROPY_OBJECTIVE_HPP_
+#ifndef FAIRGBM_OBJECTIVES_CONSTRAINED_XENTROPY_OBJECTIVE_H_
+#define FAIRGBM_OBJECTIVES_CONSTRAINED_XENTROPY_OBJECTIVE_H_
 
-#include "../metric/xentropy_metric.hpp"
-#include <LightGBM/constrained_objective_function.h>
+#include "metric/xentropy_metric.hpp"
+#include "objective/xentropy_objective.hpp"
+#include <fairgbm/constrained_objective_function.h>
 #include <LightGBM/meta.h>
 #include <LightGBM/utils/common.h>
-#include <LightGBM/utils/constrained.hpp>
+#include <fairgbm/utils/constrained.h>
 
 #include <algorithm>
 #include <cmath>
@@ -42,8 +43,16 @@
 #include <string>
 #include <vector>
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
+
+using LightGBM::Config;
+using LightGBM::Metadata;
+using LightGBM::data_size_t;
+using LightGBM::label_t;
+using LightGBM::score_t;
+using LightGBM::Log;
+using LightGBM::kEpsilon;
+using LightGBM::XentLoss;
 
 /**
  * Objective function for constrained optimization.
@@ -59,11 +68,9 @@ namespace Constrained {
  *    - This pairing of "constrained cross-entropy objective + cross-entropy
  * proxy for constraints" was tested the most;
  */
-class ConstrainedCrossEntropy : public ConstrainedObjectiveFunction {  // TODO(feedzai): inherit from both
-                                                                       // CrossEntropy and
-                                                                       // ConstrainedObjectiveFunction
+class ConstrainedCrossEntropy : public ConstrainedObjectiveFunction {
  public:
-  explicit ConstrainedCrossEntropy(const Config& config) : deterministic_(config.deterministic) {
+  explicit ConstrainedCrossEntropy(const Config& config) : deterministic_(config.deterministic), xent_(config) {
     SetUpFromConfig(config);
 
     if (!objective_stepwise_proxy.empty()) {
@@ -71,7 +78,7 @@ class ConstrainedCrossEntropy : public ConstrainedObjectiveFunction {  // TODO(f
     }
   }
 
-  explicit ConstrainedCrossEntropy(const std::vector<std::string>&) : deterministic_(false) {
+  explicit ConstrainedCrossEntropy(const std::vector<std::string>& strs) : deterministic_(false), xent_(strs) {
     Log::Warning(
         "The objective function 'constrained_cross_entropy' was not properly "
         "loaded. "
@@ -82,41 +89,27 @@ class ConstrainedCrossEntropy : public ConstrainedObjectiveFunction {  // TODO(f
   ~ConstrainedCrossEntropy() override = default;
 
   double ComputePredictiveLoss(label_t label, double score) const override {
-    return XentLoss(label, Constrained::sigmoid(score));
+    return XentLoss(label, sigmoid(score));
+  }
+
+  void Init(const Metadata& metadata, data_size_t num_data) override {
+    ConstrainedObjectiveFunction::Init(metadata, num_data);
+    // The wrapped upstream objective needs its own copy of the label/weight pointers.
+    xent_.Init(metadata, num_data);
   }
 
   /**
    * > aka GetPredictiveLossGradientsWRTModelOutput
    *
    * Gradient of the predictive loss w.r.t. model output (scores).
-   * This is a duplicate of the implementation in the CrossEntropy class.
+   * Forwards to upstream LightGBM's CrossEntropy objective.
    *
    * @param score Model outputs.
    * @param gradients Reference to gradients' vector.
    * @param hessians Reference to hessians' vector.
    */
   void GetGradients(const double* score, score_t* gradients, score_t* hessians) const override {
-    if (weights_ == nullptr) {
-// compute pointwise gradients and Hessians with implied unit weights
-#pragma omp parallel for schedule(static)
-      for (data_size_t i = 0; i < num_data_; ++i) {
-        const double z = Constrained::sigmoid(score[i]);
-
-        gradients[i] = static_cast<score_t>(z - label_[i]);  // 1st derivative
-        hessians[i] = static_cast<score_t>(z * (1.0f - z));  // 2nd derivative
-        // NOTE: should we set the 2nd derivative to zero? to stick to a 1st
-        // order method in both descent and ascent steps.
-      }
-    } else {
-// compute pointwise gradients and Hessians with given weights
-#pragma omp parallel for schedule(static)
-      for (data_size_t i = 0; i < num_data_; ++i) {
-        const double z = Constrained::sigmoid(score[i]);
-
-        gradients[i] = static_cast<score_t>((z - label_[i]) * weights_[i]);
-        hessians[i] = static_cast<score_t>(z * (1.0f - z) * weights_[i]);
-      }
-    }
+    xent_.GetGradients(score, gradients, hessians);
   }
 
   const char* GetName() const override { return "constrained_cross_entropy"; }
@@ -164,10 +157,11 @@ class ConstrainedCrossEntropy : public ConstrainedObjectiveFunction {  // TODO(f
 
  private:
   const bool deterministic_;
+  /*! \brief Upstream cross-entropy objective, used for the predictive-loss gradients */
+  LightGBM::CrossEntropy xent_;
 };
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // end #ifndef LIGHTGBM_OBJECTIVE_CONSTRAINED_XENTROPY_OBJECTIVE_HPP_
+#endif  // end #ifndef FAIRGBM_OBJECTIVES_CONSTRAINED_XENTROPY_OBJECTIVE_H_
 
 #pragma clang diagnostic pop

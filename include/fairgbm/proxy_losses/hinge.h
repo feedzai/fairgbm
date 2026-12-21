@@ -19,68 +19,48 @@
  * under the License.
  */
 
-#ifndef LIGHTGBM_PROXY_LOSSES_QUADRATIC_HPP_
-#define LIGHTGBM_PROXY_LOSSES_QUADRATIC_HPP_
+#ifndef FAIRGBM_PROXY_LOSSES_HINGE_H_
+#define FAIRGBM_PROXY_LOSSES_HINGE_H_
 
-#include "base.hpp"
+#include <fairgbm/proxy_losses/base.h>
 #include <LightGBM/dataset.h>
 
 #include <string>
 #include <vector>
 #include <unordered_map>
 
-namespace LightGBM {
-namespace Constrained {
+namespace FairGBM {
 
-class QuadraticProxyLoss : public ProxyLoss {
+class HingeProxyLoss : public ProxyLoss {
  public:
   using ProxyLoss::ProxyLoss;
 
   /*! \brief virtual destructor */
-  ~QuadraticProxyLoss() override = default;
+  ~HingeProxyLoss() override = default;
 
-  /**
-   * Compute quadratic-proxy FPR (with a given margin).
-   *
-   * Proxy FPR: (1/2) * (H_i + margin)^2 * I[H_i >= -margin and y_i == 0]
-   *
-   * proxy_margin_ corresponds to the symmetric of the function's zero point; f(-proxy_margin_)=0
-   *
-   * @param score array of scores
-   * @param group_fpr hash-map of group to proxy-FPR
-   */
   inline double ComputeInstancewiseFPR(double score) const override {
     // LABEL is assumed to be NEGATIVE (0)
-    return score >= -proxy_margin_ ? (1. / 2.) * std::pow(score + proxy_margin_, 2) : 0.;
+    return std::max(0., score + proxy_margin_);
+    //        return score >= -proxy_margin_ ? score + proxy_margin_ : 0.;  // NOTE: equivalent notation
   }
 
-  /**
-   * Compute quadratic-proxy FNR (with a given margin).
-   *
-   * Proxy FNR: (1/2) * (H_i - margin)^2 * I[H_i <= margin and y_i == 1]
-   *
-   * proxy_margin_ corresponds to the function's zero point; f(proxy_margin_)=0
-   *
-   * @param score array of scores
-   * @param group_fnr hash-map of group to proxy-FNR
-   */
   inline double ComputeInstancewiseFNR(double score) const override {
     // LABEL is assumed to be POSITIVE (1)
-    return score <= proxy_margin_ ? (1. / 2.) * std::pow(score - proxy_margin_, 2) : 0.;
+    return std::max(0., -score + proxy_margin_);
+    //        return score <= proxy_margin_ ? -score + proxy_margin_ : 0.;  // NOTE: equivalent notation
   }
 
   inline double ComputeInstancewiseFPRGradient(double score) const override {
     // LABEL is assumed to be NEGATIVE (0)
-    return std::max(0., score + proxy_margin_);
+    return score >= -proxy_margin_ ? 1. : 0.;
   }
 
   inline double ComputeInstancewiseFNRGradient(double score) const override {
     // LABEL is assumed to be POSITIVE (1)
-    return std::min(0., score - proxy_margin_);
+    return score <= proxy_margin_ ? -1. : 0.;
   }
 };
 
-}  // namespace Constrained
-}  // namespace LightGBM
+}  // namespace FairGBM
 
-#endif  // LIGHTGBM_PROXY_LOSSES_QUADRATIC_HPP_
+#endif  // FAIRGBM_PROXY_LOSSES_HINGE_H_

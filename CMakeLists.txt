@@ -48,7 +48,7 @@ FetchContent_Populate(lightgbm_upstream)
 #
 # The copy itself must stay at configure time: the file(GLOB SOURCES ...)
 # further down (which decides what gets compiled) also runs at configure
-# time, and FairGBM adds whole new files/directories (e.g. proxy_losses/)
+# time, and FairGBM adds whole new files/directories (e.g. include/fairgbm/)
 # that don't exist upstream -- if the copy ran later, a from-scratch
 # configure would glob an incomplete tree and silently skip them.
 #
@@ -364,6 +364,8 @@ SET(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR})
 SET(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR})
 
 include_directories(${LightGBM_HEADER_DIR})
+# FairGBM objectives (include/fairgbm/objectives/) reuse upstream headers that only live in src/
+include_directories(${LGBM_SRC})
 
 if(APPLE)
   if(APPLE_OUTPUT_DYLIB)
@@ -384,7 +386,6 @@ file(GLOB SOURCES
     ${LGBM_SRC}/objective/*.cpp
     ${LGBM_SRC}/network/*.cpp
     ${LGBM_SRC}/treelearner/*.cpp
-    ${LGBM_SRC}/proxy_losses/*.cpp
 if(USE_CUDA)
     ${LGBM_SRC}/treelearner/*.cu
 endif(USE_CUDA)

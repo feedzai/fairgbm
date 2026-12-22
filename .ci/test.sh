@@ -73,8 +73,11 @@ if [[ $TASK == "lint" ]]; then
     #         "r-lintr>=2.0"
     pip install cpplint isort mypy
     echo "Linting Python code"
-    pycodestyle --ignore=E501,W503 --exclude=./.nuget,./external_libs . || exit -1
-    pydocstyle --convention=numpy --add-ignore=D105 --match-dir="^(?!^external_libs|test|example).*" --match="(?!^test_|setup).*\.py" . || exit -1
+    # The vendored LightGBM >= 4 Python modules and tests are black/ruff formatted, which these checks reject:
+    # E203 (x[a : b] slices), W504 (break after binary operator), E402 (imports after pytest.importorskip),
+    # E115 (comments in "# fmt: off" blocks), D412 (numpydoc "Notes" blocks with a blank line).
+    pycodestyle --ignore=E501,W503,E203,W504,E402,E115 --exclude=./.nuget,./external_libs . || exit -1
+    pydocstyle --convention=numpy --add-ignore=D105,D412 --match-dir="^(?!^external_libs|test|example).*" --match="(?!^test_|setup).*\.py" . || exit -1
     isort . --check-only || exit -1
     mypy --ignore-missing-imports python-package/ || true
     # R linting disabled - minimal R code in repo and lintr API has breaking changes
@@ -113,8 +116,10 @@ if [[ $TASK == "swig" ]]; then
     exit 0
 fi
 
-conda install -q -y -n $CONDA_ENV cloudpickle dask distributed joblib matplotlib numpy pandas psutil pytest scikit-learn scipy
-pip install graphviz  # python-graphviz from Anaconda is not allowed to be installed with Python 3.9
+# pyarrow: dask.dataframe needs it (imported by the LightGBM >= 4 dask tests)
+# graphviz (conda): the Graphviz executables ('dot'), needed by the plot_tree / create_tree_digraph tests
+conda install -q -y -n $CONDA_ENV cloudpickle dask distributed graphviz joblib matplotlib numpy pandas psutil pyarrow pytest scikit-learn scipy
+pip install graphviz  # Python bindings for Graphviz (python-graphviz from Anaconda is not allowed to be installed with Python 3.9)
 
 if [[ $OS_NAME == "macos" ]] && [[ $COMPILER == "clang" ]]; then
     # fix "OMP: Error #15: Initializing libiomp5.dylib, but found libomp.dylib already initialized." (OpenMP library conflict due to conda's MKL)

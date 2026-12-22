@@ -1,5 +1,6 @@
 /*!
- * Copyright (c) 2020 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2020-2026 Microsoft Corporation. All rights reserved.
+ * Copyright (c) 2020-2026 The LightGBM developers. All rights reserved.
  * Licensed under the MIT License. See LICENSE file in the project root for license information.
  */
 /**
@@ -54,7 +55,7 @@
 
         try {
             strings.reset(new StringArray(eval_counts, string_size));
-        } catch (std::bad_alloc &e) {
+        } catch (std::bad_alloc &/*e*/) {
             LGBM_SetLastError("Failure to allocate memory.");
             return nullptr;
         }
@@ -92,7 +93,7 @@
 
         try {
             strings.reset(new StringArray(num_features, max_feature_name_size));
-        } catch (std::bad_alloc &e) {
+        } catch (std::bad_alloc &/*e*/) {
             LGBM_SetLastError("Failure to allocate memory.");
             return nullptr;
         }
@@ -131,7 +132,7 @@
                                                    nullptr));
         try {
             strings.reset(new StringArray(num_features, max_feature_name_size));
-        } catch (std::bad_alloc &e) {
+        } catch (std::bad_alloc &/*e*/) {
             LGBM_SetLastError("Failure to allocate memory.");
             return nullptr;
         }

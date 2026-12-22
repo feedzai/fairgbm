@@ -1,9 +1,9 @@
 prune build
 include LICENSE
 include *.rst *.txt
-recursive-include fairgbm VERSION.txt *.py *.so
+recursive-include fairgbm VERSION.txt py.typed *.py *.so
 include compile/CMakeLists.txt
-include compile/cmake/IntegratedOpenCL.cmake
+recursive-include compile/cmake *
 recursive-include compile *.so
 recursive-include compile/Release *.dll
 include compile/external_libs/compute/CMakeLists.txt
@@ -39,6 +39,11 @@ recursive-include compile/external_libs/fast_double_parser/include *
 include compile/external_libs/fmt/CMakeLists.txt
 include compile/external_libs/fmt/LICENSE.rst
 recursive-include compile/external_libs/fmt/include *
+include compile/external_libs/nanoarrow/CMakeLists.txt
+recursive-include compile/external_libs/nanoarrow/cmake *
+recursive-include compile/external_libs/nanoarrow/src *
+include compile/external_libs/nanoarrow/LICENSE.txt
+include compile/external_libs/nanoarrow/NOTICE.txt
 recursive-include compile/include *
 recursive-include compile/src *
 recursive-include compile/windows LightGBM.sln LightGBM.vcxproj

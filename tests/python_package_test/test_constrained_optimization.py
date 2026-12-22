@@ -3,6 +3,7 @@
 import logging
 
 import pytest
+from sklearn.metrics import log_loss
 
 import fairgbm as lgb
 
@@ -126,3 +127,38 @@ def test_fairgbm_vs_lightgbm(lightgbm_params, fairgbm_params, target_fpr, target
         f"FairGBM achieved fairness ({target_fairness_metric} ratio) of {fairgbm_fairness:.1%} at {target_fpr:.1%}"
         f" global FPR, while LightGBM achieved fairness {lightgbm_fairness:.1%};"
     )
+
+
+# FairGBMClassifier (scikit-learn API)
+
+
+def test_binary_fairgbm():
+    data = load_baf_base()
+    X_train, Y_train, S_train = data["train"]
+    X_test, Y_test, _S_test = data["test"]
+    gbm = lgb.FairGBMClassifier(
+        n_estimators=50,
+        multiplier_learning_rate=10_000 / len(X_train.index),
+        random_state=42,
+    )
+    gbm.fit(X_train, Y_train, constraint_group=S_train)
+    ret = log_loss(Y_test, gbm.predict_proba(X_test))
+    assert ret < 0.2
+
+
+def test_binary_fairgbm_no_constraint_group():
+    data = load_baf_base()
+    X_train, Y_train, _S_train = data["train"]
+    gbm = lgb.FairGBMClassifier(n_estimators=50)
+    with pytest.raises(TypeError) as error_info:
+        gbm.fit(X_train, Y_train)
+    assert error_info.type is TypeError
+
+
+def test_binary_fairgbm_no_constraint_group_as_positional_argument():
+    data = load_baf_base()
+    X_train, Y_train, S_train = data["train"]
+    gbm = lgb.FairGBMClassifier(n_estimators=50)
+    with pytest.raises(TypeError) as error_info:
+        gbm.fit(X_train, Y_train, S_train)
+    assert error_info.type is TypeError
